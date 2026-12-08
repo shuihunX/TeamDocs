@@ -1,0 +1,776 @@
+/* 中文字体与整体字号 */
+:root:lang(zh-CN) {
+  --vp-font-family-base: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --vp-nav-logo-height: 28px;
+}
+
+:root {
+  /* 左侧导航略宽，避免「202510-智能建造平台」等菜单项换行 */
+  --vp-sidebar-width: 240px;
+  /* 侧栏滚动条和拖动线共用这一条的宽度 */
+  --scrollbar-size: 4px;
+  /* 左侧菜单与正文同色，去掉侧栏灰底 */
+  --vp-sidebar-bg-color: var(--vp-c-bg);
+}
+
+.dark {
+  --vp-sidebar-bg-color: var(--vp-c-bg);
+}
+
+html {
+  font-size: 16px;
+  /* 预留滚动条空间，避免长短页切换时整页左右抖动 */
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--vp-c-divider) transparent;
+}
+
+/* 这条伪元素不认 CSS 变量，宽度写死，须与 --scrollbar-size 一致 */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--vp-c-divider);
+  border-radius: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vp-c-text-3);
+}
+
+body {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* 正文 */
+.vp-doc {
+  font-size: 16.5px;
+  line-height: 1.85;
+}
+
+.vp-doc h1 {
+  font-size: 32px;
+  line-height: 1.35;
+  margin-top: 0;
+}
+
+.vp-doc h2 {
+  font-size: 24px;
+}
+
+/* 项目页文档目录：用标题接入页面导航，外观仍按列表 */
+.vp-doc .doc_catalog_item {
+  margin: 0;
+  border: none;
+  padding: 0;
+  font-size: 16.5px;
+  font-weight: 400;
+  line-height: 1.85;
+  letter-spacing: normal;
+}
+
+.vp-doc h3.doc_catalog_item {
+  margin-left: 0;
+}
+
+.vp-doc h4.doc_catalog_item {
+  margin-left: 1.25em;
+}
+
+.vp-doc h5.doc_catalog_item {
+  margin-left: 2.5em;
+}
+
+.vp-doc h6.doc_catalog_item {
+  margin-left: 3.75em;
+}
+
+.vp-doc .doc_catalog_item .doc_catalog_action {
+  margin-left: 12px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.vp-doc p,
+.vp-doc li {
+  font-size: 16.5px;
+  line-height: 1.85;
+}
+
+/*
+ * 宽屏下固定左侧栏宽度，避免滚动条导致抖动。
+ * 注意：只改 VPNavBar 外层 .title 容器，不要命中内部 a.title。
+ */
+@media (min-width: 960px) {
+  .VPSidebar {
+    width: var(--vp-sidebar-width) !important;
+    padding: var(--vp-nav-height) 10px 24px 12px !important;
+    /* 指示条贴边时不要把横向溢出算成纵向滚动 */
+    overflow-x: clip !important;
+    /* 覆盖 html 上继承的 thin，否则会盖住下面写死的 4px */
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  .VPSidebar::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .VPSidebar .curtain {
+    margin-left: -12px !important;
+    margin-right: -10px !important;
+  }
+
+  .VPNavBar.has-sidebar .container > .title {
+    background-color: var(--vp-sidebar-bg-color);
+    width: var(--vp-sidebar-width) !important;
+    padding-left: 12px !important;
+    padding-right: 10px !important;
+  }
+
+  .VPNavBar.has-sidebar .content {
+    padding-left: var(--vp-sidebar-width) !important;
+    padding-right: 12px !important;
+  }
+
+  /* 首页没有侧栏，顶栏仍按侧栏宽度留白，搜索和右侧菜单与内页对齐 */
+  .VPNavBar.home .wrapper {
+    padding: 0;
+  }
+
+  .VPNavBar.home .container {
+    max-width: 100%;
+  }
+
+  .VPNavBar.home .container > .title {
+    flex-shrink: 0;
+    width: var(--vp-sidebar-width) !important;
+    padding-left: 12px !important;
+    padding-right: 10px !important;
+  }
+
+  .VPNavBar.home .content {
+    padding-right: 12px !important;
+  }
+
+  .VPNavBar.has-sidebar .divider {
+    padding-left: 0 !important;
+  }
+
+  .VPContent.has-sidebar {
+    padding-left: var(--vp-sidebar-width) !important;
+  }
+
+  .VPLocalNav {
+    padding-left: var(--vp-sidebar-width) !important;
+  }
+
+  .VPDoc {
+    padding-top: 24px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  /* 菜单组默认比侧栏窄 64px，右侧会空出一条 */
+  .VPSidebar .group {
+    width: auto !important;
+  }
+
+  .VPDoc .content {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    padding-bottom: 32px !important;
+  }
+}
+
+@media (min-width: 1440px) {
+  /* 宽屏默认把侧栏和正文往中间挤，这里贴回侧栏宽度 */
+  .VPSidebar {
+    width: var(--vp-sidebar-width) !important;
+    padding-left: 12px !important;
+    padding-right: 10px !important;
+  }
+
+  .VPContent.has-sidebar {
+    padding-left: var(--vp-sidebar-width) !important;
+    padding-right: 12px !important;
+  }
+}
+
+@media (min-width: 1280px) {
+  /* 正文吃掉中间空隙，右侧目录紧挨正文 */
+  .VPDoc.has-aside .container {
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .VPDoc.has-aside .content {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    padding: 0 12px 32px !important;
+  }
+
+  .VPDoc.has-aside .content-container {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .VPDoc.has-aside .aside {
+    flex: 0 0 var(--doc-aside-width) !important;
+    width: var(--doc-aside-width) !important;
+    max-width: var(--doc-aside-width) !important;
+    padding-left: 12px !important;
+    padding-right: 0 !important;
+  }
+
+  /* 没有右侧目录时，正文和上一页/下一页仍铺满侧栏右侧 */
+  .VPDoc.has-sidebar:not(.has-aside) .container {
+    justify-content: flex-start !important;
+    width: 100%;
+  }
+
+  .VPDoc.has-sidebar:not(.has-aside) .content {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+  }
+
+  .VPDoc.has-sidebar:not(.has-aside) .content-container {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+}
+
+/* 词云页不显示侧栏，顶栏以下留给词云 */
+.Layout:has(.word_cloud_page) .VPFooter,
+.Layout:has(.word_cloud_page) .VPDocFooter {
+  display: none !important;
+}
+
+@media (min-width: 960px) {
+  .Layout:has(.word_cloud_page) .VPNavBar .wrapper {
+    padding: 0;
+  }
+
+  .Layout:has(.word_cloud_page) .VPNavBar .container {
+    max-width: 100%;
+  }
+
+  .Layout:has(.word_cloud_page) .VPNavBar .container > .title {
+    width: auto !important;
+    padding-left: 24px !important;
+    padding-right: 12px !important;
+    background-color: transparent;
+  }
+
+  .Layout:has(.word_cloud_page) .VPNavBar .content {
+    padding-left: 32px !important;
+    padding-right: 12px !important;
+  }
+}
+
+.Layout:has(.word_cloud_page) .VPContent,
+.Layout:has(.word_cloud_page) .VPDoc {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+
+.Layout:has(.word_cloud_page) .VPDoc .container,
+.Layout:has(.word_cloud_page) .VPDoc:not(.has-sidebar) .container,
+.Layout:has(.word_cloud_page) .VPDoc:not(.has-sidebar) .content {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+.Layout:has(.word_cloud_page) .VPDoc {
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+  overflow: hidden;
+}
+
+.Layout:has(.word_cloud_page) .VPDoc .content {
+  padding: 0 !important;
+}
+
+.Layout:has(.word_cloud_page) .VPDoc .content,
+.Layout:has(.word_cloud_page) .VPDoc .content-container,
+.Layout:has(.word_cloud_page) .vp-doc {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+.VPNavBarTitle .title {
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+  border-bottom: none;
+}
+
+.VPNavBarTitle .logo {
+  margin-right: 8px;
+  height: 28px;
+  width: 28px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+/* 侧栏字号、行距。分组名是标题标签，清掉默认外边距，避免折叠箭头飘到文字上方 */
+.VPSidebarItem .item {
+  align-items: center;
+}
+
+/* 默认 left: -17px 会探出 12px 内边距，撑出一条用不上的滚动条 */
+.VPSidebarItem .indicator {
+  left: -10px !important;
+}
+
+.VPSidebarItem .item > .link,
+.VPSidebarItem .item > .text {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.VPSidebarItem .text {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 28px;
+  padding: 6px 0;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.VPSidebarItem .item > .caret {
+  width: 22px;
+  height: 22px;
+  margin-right: 0;
+  flex-shrink: 0;
+}
+
+.VPSidebarItem.level-0 .text {
+  font-size: 15px;
+}
+
+.VPSidebarItem.level-1 .text,
+.VPSidebarItem.level-2 .text {
+  font-size: 15px;
+}
+
+:root {
+  --doc-aside-width: 280px;
+  --doc-aside-right: 12px;
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --doc-aside-right: 24px;
+  }
+}
+
+.VPDoc .aside-container,
+.VPDoc .aside-curtain {
+  width: calc(var(--doc-aside-width) - 12px);
+}
+
+.VPDoc .aside-container {
+  padding-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + var(--vp-doc-top-height, 0px) + 24px);
+}
+
+/* 右侧页面导航：嵌套层不再留右侧空白，文字用满目录宽度 */
+.VPDocAsideOutline .content {
+  font-size: 13px;
+}
+
+.VPDocAsideOutline .VPDocOutlineItem.nested {
+  padding-right: 0 !important;
+}
+
+.VPDocAsideOutline .outline_caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--vp-c-text-3);
+  cursor: pointer;
+  vertical-align: top;
+}
+
+.VPDocAsideOutline .outline_caret::before {
+  content: "";
+  border-style: solid;
+  border-width: 4px 0 4px 5px;
+  border-color: transparent transparent transparent currentColor;
+}
+
+.VPDocAsideOutline .outline_collapsible:not(.outline_collapsed) > .outline_caret::before {
+  border-width: 5px 4px 0 4px;
+  border-color: currentColor transparent transparent transparent;
+}
+
+.VPDocAsideOutline .outline_collapsible > .outline-link {
+  display: inline-block;
+  width: calc(100% - 16px);
+  vertical-align: top;
+  box-sizing: border-box;
+}
+
+.VPDocAsideOutline .VPDocOutlineItem > li:not(.outline_collapsible) > .outline-link {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding-left: 16px;
+  padding-right: 0;
+}
+
+.VPDocAsideOutline .outline_collapsed > .VPDocOutlineItem {
+  display: none;
+}
+
+.VPDocAsideOutline .outline-title {
+  font-size: 13px;
+}
+
+/* 首页 hero 标题不换行 */
+.VPHero .text {
+  white-space: nowrap;
+}
+
+/* 文档顶部：回到所属项目或所在文件夹 */
+.vp-doc .doc_project_home {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 更新日期：插在标题下，与下方说明引用连成一块；隐藏底部默认位置 */
+.vp-doc .doc_last_updated {
+  margin: 16px 0 0;
+  padding-bottom: 0;
+}
+
+.vp-doc .doc_last_updated > p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.vp-doc .doc_last_updated + blockquote {
+  margin-top: -8px;
+  padding-top: 0;
+}
+
+.vp-doc .doc_last_updated + blockquote > p:first-child {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.VPDocFooter .edit-info .last-updated,
+.VPDocFooter .VPLastUpdated {
+  display: none !important;
+}
+
+.VPDocFooter .edit-info:not(:has(.edit-link)) {
+  display: none !important;
+  padding: 0;
+}
+
+/* 预览页里只给搜索用的正文，页面上不显示 */
+.search_only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 文档页底部说明，与首页页脚同一句 */
+.VPDoc .doc_disclaimer {
+  margin: 48px 0 0;
+  padding: 24px 0 0;
+  border-top: 1px solid var(--vp-c-gutter);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--vp-c-text-2);
+}
+
+/* 内容不满一屏时，上一页/下一页和底部说明贴在视口底部，和首页页脚一样 */
+.VPContent.has-sidebar {
+  display: flex;
+  flex-direction: column;
+}
+
+.VPDoc.has-sidebar {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding-bottom: 32px;
+}
+
+.VPDoc.has-sidebar > .container {
+  flex: 1 1 auto;
+}
+
+.VPDoc.has-sidebar .content,
+.VPDoc.has-sidebar .content-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.VPDoc.has-sidebar .content-container > .main {
+  flex: 1 0 auto;
+}
+
+@media (max-width: 1279px) {
+  .VPDoc.has-sidebar > .container {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 960px) {
+  .VPDoc.has-sidebar {
+    padding-bottom: 0;
+  }
+}
+
+/* 侧边栏与正文之间的拖动条 */
+.sidebar_resizer {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .sidebar_resizer {
+    display: block;
+    position: fixed;
+    top: var(--vp-nav-height);
+    bottom: 0;
+    left: var(--vp-sidebar-width);
+    z-index: 28;
+    width: var(--scrollbar-size);
+    margin-left: calc(var(--scrollbar-size) * -1);
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  /* 没有滚动条时只留一条细线 */
+  .sidebar_resizer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc((var(--scrollbar-size) - 1px) / 2);
+    width: 1px;
+    background: var(--vp-c-divider);
+  }
+
+  .sidebar_resizer:hover::before,
+  .sidebar_resizer.is_dragging::before {
+    left: 0;
+    width: var(--scrollbar-size);
+    background: var(--vp-c-brand-1);
+  }
+
+  /* 有滚动条时不再另画一条线，拖动区域就是这 4px */
+  .sidebar_resizer.has_scrollbar::before {
+    display: none;
+  }
+
+  .sidebar_resizer.has_scrollbar:hover,
+  .sidebar_resizer.has_scrollbar.is_dragging {
+    background: var(--vp-c-brand-1);
+  }
+}
+
+body.sidebar_resizing,
+body.aside_resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+/* 页面导航与正文之间的拖动条 */
+.aside_resizer {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .aside_resizer {
+    display: block;
+    position: fixed;
+    top: var(--vp-nav-height);
+    bottom: 0;
+    right: calc(var(--doc-aside-width) + var(--doc-aside-right) - 12px);
+    z-index: 28;
+    width: 8px;
+    margin-right: -4px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .aside_resizer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 1px;
+    background: var(--vp-c-divider);
+  }
+
+  .aside_resizer:hover::before,
+  .aside_resizer.is_dragging::before {
+    left: 2px;
+    width: 3px;
+    background: var(--vp-c-brand-1);
+  }
+}
+
+/* 从搜索进入文档后，标出命中文字 */
+::highlight(teamdocs-search) {
+  background-color: #ffe566;
+  color: #1b1b1b;
+}
+
+::highlight(teamdocs-search-current) {
+  background-color: #ffb020;
+  color: #1b1b1b;
+}
+
+.vp-doc mark.search_hit {
+  background: #ffe566;
+  color: #1b1b1b;
+  border-radius: 2px;
+}
+
+.vp-doc mark.search_hit.is_current {
+  background: #ffb020;
+}
+
+.back_top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg);
+  box-shadow: var(--vp-shadow-2);
+  cursor: pointer;
+}
+
+.back_top::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: 2px;
+  border-top: 1.5px solid var(--vp-c-text-1);
+  border-left: 1.5px solid var(--vp-c-text-1);
+  transform: rotate(45deg);
+}
+
+.back_top:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+.search_hit_bar {
+  position: fixed;
+  top: calc(var(--vp-nav-height) + 12px);
+  right: 28px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 48px);
+  padding: 6px 8px 6px 12px;
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  box-shadow: var(--vp-shadow-2);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.search_hit_bar .search_hit_query {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--vp-c-text-1);
+}
+
+.search_hit_bar .search_hit_count {
+  color: var(--vp-c-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.search_hit_bar button {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-1);
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.search_hit_bar button:hover {
+  background: var(--vp-c-default-3);
+}
+
+/* 文档资料「新窗口打开」：只留预览，不带导航 */
+html.file_open .VPNav,
+html.file_open .VPSidebar,
+html.file_open .VPLocalNav,
+html.file_open .VPDoc .aside,
+html.file_open .doc_project_home,
+html.file_open .doc_disclaimer,
+html.file_open .sidebar_resizer,
+html.file_open .aside_resizer {
+  display: none !important;
+}
+
+html.file_open .VPContent,
+html.file_open .VPContent.has-sidebar,
+html.file_open .VPNavBar.has-sidebar .content,
+html.file_open .VPDoc {
+  padding-left: 0 !important;
+  padding-right: 24px !important;
+}
+
+html.file_open .VPDoc {
+  padding-top: 24px !important;
+}

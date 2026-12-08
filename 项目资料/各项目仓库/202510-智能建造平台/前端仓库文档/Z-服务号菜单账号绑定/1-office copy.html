@@ -1,0 +1,508 @@
+<!-- public/office.html
+服务号账号绑定(服务号绑定平台账号)：OAuth 授权 → 绑定/解绑平台账号
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>账号绑定</title>
+  <script src="https://res.wx.qq.com/open/js/jweixin-1.6.0.js"></script>
+  <!-- JSEncrypt：RSA 加密 -->
+  <script src="https://cdn.bootcdn.net/ajax/libs/jsencrypt/3.3.2/jsencrypt.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 40px 28px;
+      text-align: center;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .card .brand {
+      font-size: 22px;
+      font-weight: bold;
+      color: #008080;
+      margin-bottom: 24px;
+      letter-spacing: 1px;
+    }
+
+    .card .title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .card .desc {
+      font-size: 14px;
+      color: #999;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    .card .desc.error {
+      color: #f56c6c;
+    }
+
+    /* 表单 */
+    .form_group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .form_group input {
+      width: 100%;
+      height: 44px;
+      border: 1px solid #dadbde;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 14px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .form_group input:focus {
+      border-color: #008080;
+    }
+
+    /* 密码框 */
+    .pwd_wrap {
+      position: relative;
+    }
+
+    .pwd_wrap input {
+      padding-right: 44px;
+    }
+
+    .pwd_toggle {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 44px;
+      height: 44px;
+      background: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      color: #999;
+    }
+
+    .pwd_toggle svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      height: 44px;
+      line-height: 44px;
+      background: #008080;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      opacity: 0.8;
+    }
+
+    .btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    /* 已绑定 */
+    .unbind_link {
+      margin-top: 24px;
+      font-size: 12px;
+      color: #999;
+      text-decoration: none;
+    }
+
+    /* loading 转圈 */
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #ccc;
+      border-top-color: #008080;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="card" id="card">
+    <div class="brand">REM 工程建设</div>
+    <div id="contentArea">
+      <div class="spinner"></div>
+      <div class="desc" id="statusDesc">正在获取授权信息...</div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 配置 ====================
+    var OFFICIAL_APP_ID = 'wx54e1ef0dc04a65c8'       // 服务号 appId
+    // 本地开发走 Vite proxy（/ibp-service），线上走完整路径（/znjz/ibp-service）
+    var IS_LOCAL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    var API_BASE = IS_LOCAL ? '/ibp-service' : (window.location.origin + '/znjz/ibp-service')
+
+    // ==================== 工具函数 ====================
+    function getUrlParam (name) {
+      var reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)')
+      var r = window.location.search.substring(1).match(reg)
+      return r ? decodeURIComponent(r[2]) : null
+    }
+
+    function setStatus (msg, isError) {
+      var desc = document.getElementById('statusDesc')
+      if (desc) {
+        desc.innerText = msg
+        desc.className = isError ? 'desc error' : 'desc'
+      }
+    }
+
+    function showContent (html) {
+      var area = document.getElementById('contentArea')
+      if (area) area.innerHTML = html
+    }
+
+    // ==================== HTTP 请求 ====================
+    function apiPost (url, data, extraHeaders) {
+      var headers = { 'Content-Type': 'application/json' }
+      if (extraHeaders) {
+        for (var key in extraHeaders) {
+          if (extraHeaders.hasOwnProperty(key)) {
+            headers[key] = extraHeaders[key]
+          }
+        }
+      }
+      return fetch(API_BASE + url, {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify(data)
+      }).then(function (res) {
+        return res.json()
+      }).then(function (body) {
+        if (body.code === 200) {
+          return body.data
+        }
+        throw new Error(body.message || '请求失败')
+      })
+    }
+
+    // ==================== RSA 密码加密 ====================
+    function formatPublicKeyToPEM (publicKey) {
+      var key = publicKey.trim().replace(/\s+/g, '')
+      if (key.indexOf('-----BEGIN PUBLIC KEY-----') !== -1) {
+        return publicKey.trim()
+      }
+      key = key.replace('-----BEGIN PUBLIC KEY-----', '').replace('-----END PUBLIC KEY-----', '').replace(/\s+/g, '')
+      var formattedKey = key.match(/.{1,64}/g) ? key.match(/.{1,64}/g).join('\n') : key
+      return '-----BEGIN PUBLIC KEY-----\n' + formattedKey + '\n-----END PUBLIC KEY-----'
+    }
+
+    function encryptRSA (data, publicKey) {
+      var encrypt = new JSEncrypt()
+      var pemKey = formatPublicKeyToPEM(publicKey)
+      encrypt.setPublicKey(pemKey)
+      var encrypted = encrypt.encrypt(data)
+      if (!encrypted) throw new Error('RSA加密失败')
+      return encrypted
+    }
+
+    /** 获取临时公钥并加密密码 */
+    function encryptPassword (password) {
+      return apiPost('/api/application/temp-public-key', {
+        appId: 'CARS-IBP',
+        appSecret: 'YXJIVUNCMnhNVll0Q21nMA=='
+      }).then(function (keyData) {
+        var timestamp = Date.now().toString()
+        var nonce = timestamp + '-' + Math.random().toString(36).slice(2, 10)
+        return {
+          encryptedPassword: encryptRSA(password, keyData.publicKey),
+          keyId: keyData.keyId,
+          timestamp: timestamp,
+          nonce: nonce
+        }
+      })
+    }
+
+    // ==================== 页面状态管理 ====================
+    var state = {
+      openId: '',
+      unionId: '',
+      bindTicket: '',
+      needBind: false,
+      token: '',
+      username: ''
+    }
+
+    // ==================== 构造授权 URL ====================
+    function buildAuthUrl () {
+      var redirectUri = encodeURIComponent('https://www.remplat.com/znjz/office.html')
+      var scope = 'snsapi_base'
+      var randomState = ''
+      var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+      for (var i = 0; i < 32; i++) {
+        randomState += chars.charAt(Math.floor(Math.random() * chars.length))
+      }
+      // state 存 sessionStorage，回调时校验
+      var authState = randomState + '_bind'
+      sessionStorage.setItem('official_auth_state', authState)
+      return 'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + OFFICIAL_APP_ID
+        + '&redirect_uri=' + redirectUri
+        + '&response_type=code&scope=' + scope
+        + '&state=' + authState
+        + '#wechat_redirect'
+    }
+
+    /** 校验 state */
+    function validateState (receivedState) {
+      var savedState = sessionStorage.getItem('official_auth_state')
+      if (!savedState || savedState !== receivedState) {
+        console.log('[state 校验失败] saved:', savedState, 'received:', receivedState)
+        return false
+      }
+      sessionStorage.removeItem('official_auth_state')
+      return true
+    }
+
+    // ==================== 接口调用 ====================
+    /** 服务号登录：拿 code 换 openId/unionId/bindTicket */
+    function doOfficialLogin (code) {
+      setStatus('正在获取用户信息...')
+      return apiPost('/api/official/login', { code: code }).then(function (res) {
+        state.openId = res.openId || ''
+        state.unionId = res.unionId || ''
+        state.bindTicket = res.bindTicket || ''
+        state.needBind = res.needBind
+        state.token = res.token || ''
+        state.username = (res.userInfo && res.userInfo.realName) || ''
+
+        console.log('[服务号登录成功] openId:', state.openId, 'needBind:', state.needBind)
+
+        if (state.needBind) {
+          // 需要绑定 → 展示绑定表单
+          renderBindForm()
+        } else {
+          // 已绑定 → 展示已绑定状态
+          renderBound()
+        }
+      }).catch(function (err) {
+        console.error('[服务号登录失败]', err)
+        setStatus(err.message || '登录失败，请重试', true)
+        renderRetry()
+      })
+    }
+
+    /** 绑定服务号 */
+    function doBind (username, password) {
+      if (!state.bindTicket) {
+        setStatus('绑定凭证已过期，请重新进入', true)
+        renderRetry()
+        return Promise.reject(new Error('bindTicket 缺失'))
+      }
+      setStatus('正在绑定...')
+      return encryptPassword(password).then(function (encryptedParams) {
+        return apiPost('/api/official/bind', {
+          appId: OFFICIAL_APP_ID,
+          openId: state.openId,
+          unionId: state.unionId,
+          username: username.trim(),
+          encryptedPassword: encryptedParams.encryptedPassword,
+          keyId: encryptedParams.keyId,
+          bindTicket: state.bindTicket
+        })
+      }).then(function (res) {
+        // 绑定成功，保存返回的用户信息
+        console.log('[服务号绑定成功]')
+        state.needBind = false
+        state.username = (res.userInfo && res.userInfo.realName) || state.username
+        state.token = res.token || state.token
+        renderBound()
+      }).catch(function (err) {
+        throw err
+      })
+    }
+
+    /** 解绑服务号 */
+    function doUnbind () {
+      if (!state.openId) {
+        alert('未获取到 openId，无法解绑')
+        return
+      }
+      setStatus('正在解绑...')
+      var headers = {}
+      if (state.token) {
+        headers['cars-ibp-token'] = 'Bearer ' + state.token
+      }
+      apiPost('/api/official/unbind', { openId: state.openId }, headers).then(function () {
+        console.log('[服务号解绑成功]')
+        state.needBind = true
+        state.bindTicket = ''
+        // 解绑后重新发起授权
+        window.location.href = buildAuthUrl()
+      }).catch(function (err) {
+        console.error('[服务号解绑失败]', err)
+        alert('解绑失败：' + (err.message || '请重试'))
+      })
+    }
+
+    // ==================== 页面渲染 ====================
+    function renderBindForm () {
+      var html = '<div class="title">绑定账号</div>'
+        + '<div class="desc">请绑定您的平台账号</div>'
+        + '<div class="form_group"><input id="bindUsername" type="text" placeholder="请输入用户名" /></div>'
+        + '<div class="form_group pwd_wrap"><input id="bindPassword" type="password" placeholder="请输入密码" /><button class="pwd_toggle" id="pwdToggle" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>'
+        + '<button class="btn" id="bindBtn">绑 定</button>'
+      showContent(html)
+      setStatus('')
+
+      // 密码查看切换（睁眼/闭眼 SVG）
+      var eyeOpen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'
+      var eyeClose = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+      document.getElementById('pwdToggle').addEventListener('click', function () {
+        var input = document.getElementById('bindPassword')
+        var isPwd = input.type === 'password'
+        input.type = isPwd ? 'text' : 'password'
+        this.innerHTML = isPwd ? eyeClose : eyeOpen
+      })
+
+      // 绑定按钮事件
+      document.getElementById('bindBtn').addEventListener('click', function () {
+        var username = document.getElementById('bindUsername').value
+        var password = document.getElementById('bindPassword').value
+
+        if (!username) { alert('请输入用户名'); return }
+        if (!password) { alert('请输入密码'); return }
+
+        var btn = document.getElementById('bindBtn')
+        btn.disabled = true
+        btn.innerText = '绑定中...'
+
+        doBind(username, password).catch(function (err) {
+          alert(err.message || '绑定失败')
+        }).finally(function () {
+          btn.disabled = false
+          btn.innerText = '绑 定'
+        })
+      })
+    }
+
+    function renderBound () {
+      var boundName = state.username || '已绑定'
+      var html = '<div class="title">已绑定：' + boundName + '</div>'
+        + '<a class="unbind_link" href="javascript:void(0)" id="unbindLink">解绑账号</a>'
+        + '<button class="btn" id="closeBtn" style="margin-top:20px">关 闭</button>'
+      showContent(html)
+      setStatus('')
+
+      document.getElementById('unbindLink').addEventListener('click', function () {
+        if (confirm('确定解绑账号吗？解绑后需重新绑定。')) {
+          doUnbind()
+        }
+      })
+
+      document.getElementById('closeBtn').addEventListener('click', function () {
+        wx.closeWindow()
+      })
+    }
+
+    function renderRetry () {
+      var html = '<div class="title">操作失败</div>'
+        + '<button class="btn" id="retryBtn" style="margin-top:16px">重新进入</button>'
+      showContent(html)
+
+      document.getElementById('retryBtn').addEventListener('click', function () {
+        window.location.href = buildAuthUrl()
+      })
+    }
+
+    // ==================== 本地调试模式 ====================
+    /** 本地测试时用 ?debug=true&openId=xxx&bindTicket=xxx 模拟已授权状态 */
+    function isDebugMode () {
+      return getUrlParam('debug') === 'true'
+    }
+
+    // ==================== 页面入口 ====================
+    (function init () {
+      var code = getUrlParam('code')
+      var stateParam = getUrlParam('state')
+
+      // 本地调试模式：跳过 OAuth，直接进入绑定或已绑定页面
+      if (isDebugMode()) {
+        console.log('[official] 🔧 本地调试模式')
+        state.openId = getUrlParam('openId') || 'debug_openid_' + Date.now()
+        state.unionId = getUrlParam('unionId') || 'debug_unionid'
+        state.bindTicket = getUrlParam('bindTicket') || 'debug_ticket_' + Date.now()
+        state.needBind = getUrlParam('needBind') === 'true' || !getUrlParam('openId')
+
+        if (state.needBind) {
+          renderBindForm()
+        } else {
+          renderBound()
+        }
+        return
+      }
+
+      // 无 code：需要先发起授权
+      if (!code) {
+        console.log('[official] 无 code，发起授权')
+        window.location.href = buildAuthUrl()
+        return
+      }
+
+      // 校验 state（服务号菜单入口 state 由微信回调原样返回，跳过校验）
+      if (stateParam) {
+        console.log('[official] state:', stateParam)
+      }
+
+      console.log('[official] code:', code, 'state:', stateParam)
+      // 有 code，执行登录
+      doOfficialLogin(code)
+    })()
+  </script>
+</body>
+
+</html>
