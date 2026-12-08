@@ -1,0 +1,25 @@
+{
+  "name": "teamdocs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync:docs": "bash scripts/sync-docs.sh",
+    "predev": "bash scripts/sync-docs.sh",
+    "prebuild": "bash scripts/sync-docs.sh",
+    "prepreview": "bash scripts/sync-docs.sh",
+    "wordcloud": "node 词云/wordCloud.js",
+    "dev": "vitepress dev . --port 9516 --host",
+    "build": "vitepress build .",
+    "preview": "vitepress preview . --port 9516 --host"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  },
+  "dependencies": {
+    "docx-preview": "^0.4.1",
+    "pdfjs-dist": "^4.10.38",
+    "pptx-preview": "^1.0.7",
+    "xlsx": "^0.18.5"
+  }
+}

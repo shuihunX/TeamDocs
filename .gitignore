@@ -1,0 +1,25 @@
+# 依赖
+node_modules/
+
+# VitePress 构建与缓存
+.vitepress/cache/
+.vitepress/dist/
+dist/
+
+# 打开站点时生成的预览页和源码页，不入库
+*.source.md
+
+# 文档资料预览页，打开站点时按本机原件生成。原件在 TeamDocs 上一级，不入库
+其它资料/202412-文档资料/**
+!其它资料/202412-文档资料/index.md
+
+# 日志
+*.log
+npm-debug.log*
+
+# 系统与编辑器
+.DS_Store
+.idea/
+.vscode/
+*.local
+.env.local
